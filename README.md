@@ -26,12 +26,29 @@ Higher batch, high cache, high resolution
 
 ////
 
-Step 1: extract the zip file to access the folder inside.
+### Install and launch on Windows
 
-step 2: right click on the background and open up the terminal
+Extract the ZIP and open PowerShell in the folder containing `app.py`.
+Use Python 3.11 and an isolated environment so the installed packages do not
+affect your other projects.
 
-step 3: type in this into the terminal "Pip install -r requirements.txt"
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe app.py
+```
 
-step 4: double click on the app.py file to see if it works
+The default install does not guarantee NVIDIA CUDA support. For a compatible
+NVIDIA GPU and driver, use the separate CUDA 12.6 environment instead:
 
-step 5: Enjoy the app
+```powershell
+.\prepare_cuda_release.ps1 -PythonCommand (py -3.11 -c "import sys; print(sys.executable)")
+.\.venv-apvd-cuda\Scripts\python.exe app.py
+```
+
+The requirements file pins the direct dependencies. These pins were smoke-tested
+on Windows with Python 3.11; other operating systems and GPU configurations have
+not been verified against this list.
+
+Only load model checkpoints from sources you trust.

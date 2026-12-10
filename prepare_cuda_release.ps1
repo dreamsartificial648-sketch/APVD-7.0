@@ -26,14 +26,24 @@ if (-not (Test-Path $VenvPython)) {
     }
 }
 
-Write-Host "Installing APVD's non-PyTorch dependencies..."
-& $VenvPython -m pip install --upgrade pip
-& $VenvPython -m pip install opencv-python Pillow numpy PyYAML mss psutil
-
 Write-Host "Installing the CUDA-enabled PyTorch build..."
-& $VenvPython -m pip install --upgrade --force-reinstall `
-    torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 `
-    --index-url https://download.pytorch.org/whl/cu121
+& $VenvPython -m pip install --upgrade --force-reinstall --no-deps `
+    torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 `
+    --index-url https://download.pytorch.org/whl/cu126
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not install the CUDA-enabled PyTorch packages."
+}
+
+Write-Host "Installing APVD dependencies from requirements.txt..."
+& $VenvPython -m pip install -r (Join-Path $ProjectRoot "requirements.txt")
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not install the pinned APVD dependencies."
+}
+
+& $VenvPython -m pip check
+if ($LASTEXITCODE -ne 0) {
+    throw "Installed APVD dependencies are inconsistent."
+}
 
 Write-Host "Verifying CUDA access..."
 & $VenvPython -c "import sys, torch; print('PyTorch:', torch.__version__); print('Built for CUDA:', torch.version.cuda); print('CUDA available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NOT DETECTED'); sys.exit(0 if torch.cuda.is_available() else 1)"
